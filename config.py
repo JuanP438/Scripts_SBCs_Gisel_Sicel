@@ -8,7 +8,7 @@ except ImportError:
     _FILE_USER = _FILE_PASSWORD = ""
 
 # HiveMQ: public broker for the local test; set MQTT_HOST for the private cluster.
-MQTT_HOST = os.getenv("MQTT_HOST", "broker.hivemq.com")
+MQTT_HOST = os.getenv("MQTT_HOST", "9bf614e3b94f4f43a4eca86b173abc74")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "8883"))
 MQTT_USE_TLS = os.getenv("MQTT_USE_TLS", "1") == "1"
 MQTT_USERNAME = _FILE_USER or os.getenv("MQTT_USERNAME", "")
@@ -17,7 +17,7 @@ MQTT_QOS = int(os.getenv("MQTT_QOS", "0"))
 MQTT_RETAIN = True
 
 # On the real SBC set IEC_HOST to the PC's LAN address.
-IEC_HOST = os.getenv("IEC_HOST", "127.0.0.1")
+IEC_HOST = os.getenv("IEC_HOST", "100.86.152.65")
 IEC_PORT = int(os.getenv("IEC_PORT", "102"))
 PREFIX = os.getenv("CIRCUIT_PREFIX", "sicel/circuit/test")
 TOPIC_MEASUREMENTS = f"{PREFIX}/measurements"
