@@ -1,2 +1,1 @@
-paho-mqtt>=2.0
-pyiec61850-ng
+paho-mqtt==2.2.0

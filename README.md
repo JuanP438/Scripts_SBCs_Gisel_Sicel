@@ -1,52 +1,76 @@
-# SBC receiver - simple circuit test
+# SBC receiver - simple circuit test (Docker)
 
-Reads the circuit IED over IEC 61850 (MMS) and publishes the measurements to
-HiveMQ with `paho-mqtt`.
+Reads the circuit IED over IEC 61850 (MMS) and publishes to HiveMQ with
+`paho-mqtt`. The SBC host only needs Docker; Python, `pyiec61850` and the
+native libraries live inside the image.
 
-## Install
-
-```bash
-python3 -m pip install -r requirements.txt
-```
-
-## Run
-
-Set the PC address (IEC 61850 server) and, if needed, the HiveMQ cluster:
+## Build
 
 ```bash
-IEC_HOST=192.168.1.50 python3 sbc_receiver.py
+cd ~/Sicel/Simple_Circuit_Test
+cp .env.example .env
+nano .env
 ```
 
-Defaults:
+Set at least:
 
-- IEC 61850: `IEC_HOST` (default `127.0.0.1`) port `102`
-- MQTT: `broker.hivemq.com` port `8883`, TLS, no auth
-- Topic: `sicel/circuit/test/measurements`
-- Period: 1 s
+```text
+IEC_HOST=192.168.1.50      # PC LAN IP, not 127.0.0.1
+MQTT_HOST=broker.hivemq.com
+MQTT_PORT=8883
+MQTT_USE_TLS=1
+```
 
-For a private HiveMQ:
+For a private HiveMQ cluster, also set `MQTT_USERNAME` and `MQTT_PASSWORD`.
+
+Then build and start:
 
 ```bash
-export MQTT_HOST=your-cluster.s1.eu.hivemq.cloud
-cp credentials.example.py credentials.py
-# edit credentials.py
+docker compose build
+docker compose up -d
+docker compose logs -f
 ```
 
-`credentials.py` is gitignored.
+Expected log:
+
+```text
+IEC 61850 connected to 192.168.1.50:102
+MQTT connected to broker.hivemq.com:8883
+{... 'i_r1': ..., 'v_r4': ..., 'relay': ...}
+```
+
+The receiver runs forever (`restart: unless-stopped`).
 
 ## Change Vdc from the SBC
 
 One-shot:
 
 ```bash
-python3 sbc_command.py --vdc 20
+docker compose exec sbc python sbc_command.py --vdc 17
 ```
 
 Interactive:
 
 ```bash
-python3 sbc_command.py
+docker compose exec sbc python sbc_command.py
 ```
 
 The command goes to `sicel/circuit/test/command/vdc`; the PC setpoint script
 writes `Vdc_cmd` in Simulink.
+
+## Stop
+
+```bash
+docker compose down
+```
+
+## Notes
+
+- `IEC_HOST` is the PC address; inside the container `127.0.0.1` is the container.
+- The image builds `pyiec61850` against `libiec61850 v1.6.1`. This is pinned for
+  reproducibility and to avoid the ABI mismatch seen with the latest lib.
+- `requirements.txt` is only `paho-mqtt`; `pyiec61850` is built in the image.
+- The PC firewall must allow inbound TCP 102.
+- Build on the SBC. For cross-building from another machine, use
+  `docker buildx build --platform linux/arm/v7` (or `linux/arm64` for 64-bit).
+- `.env` and `credentials.py` are gitignored.
