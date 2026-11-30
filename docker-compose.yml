@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        BUILD_JOBS: 2
+        BASE_IMAGE: ${BASE_IMAGE}
     env_file:
       - .env
     init: true
