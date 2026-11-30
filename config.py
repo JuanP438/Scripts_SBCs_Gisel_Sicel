@@ -8,7 +8,7 @@ except ImportError:
     _FILE_USER = _FILE_PASSWORD = ""
 
 # HiveMQ: public broker for the local test; set MQTT_HOST for the private cluster.
-MQTT_HOST = os.getenv("MQTT_HOST", "9bf614e3b94f4f43a4eca86b173abc74")
+MQTT_HOST = os.getenv("MQTT_HOST", "9bf614e3b94f4f43a4eca86b173abc74.s1.eu.hivemq.cloud")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "8883"))
 MQTT_USE_TLS = os.getenv("MQTT_USE_TLS", "1") == "1"
 MQTT_USERNAME = _FILE_USER or os.getenv("MQTT_USERNAME", "")
