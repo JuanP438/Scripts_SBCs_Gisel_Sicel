@@ -67,8 +67,8 @@ docker compose down
 ## Notes
 
 - `IEC_HOST` is the PC address; inside the container `127.0.0.1` is the container.
-- The image builds `pyiec61850` against `libiec61850 v1.6.1`. This is pinned for
-  reproducibility and to avoid the ABI mismatch seen with the latest lib.
+- The image uses the same `pyiec61850` build as the working IEC example
+  (`Simulacion_IEC61850`): Python 3.11-slim + `keyvdir/pyiec61850` + libiec61850.
 - `requirements.txt` is only `paho-mqtt`; `pyiec61850` is built in the image.
 - The PC firewall must allow inbound TCP 102.
 - Build on the SBC. For cross-building from another machine, use
