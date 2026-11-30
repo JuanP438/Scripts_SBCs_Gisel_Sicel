@@ -2,8 +2,6 @@ services:
   sbc:
     build:
       context: .
-      args:
-        BASE_IMAGE: ${BASE_IMAGE}
     env_file:
       - .env
     init: true
