@@ -3,8 +3,10 @@
 Reads the circuit IED over IEC 61850 (MMS) and publishes to HiveMQ with
 `paho-mqtt`.
 
-The image uses the same `pyiec61850` build as the working IEC example:
-Python 3.11-slim, `keyvdir/pyiec61850`, and libiec61850.
+The IEC library is copied from the working example image
+(`sim_iec61850-simulator-iec61850:latest`) in a multi-stage build, so the
+runtime image gets exactly the same `pyiec61850` and libiec61850 that already
+work on the SBC.
 
 ## Build and run
 
@@ -29,7 +31,7 @@ Then:
 
 ```bash
 sudo docker compose build
-sudo docker compose up -d
+sudo docker compose up -d --force-recreate
 sudo docker compose logs -f
 ```
 
@@ -40,8 +42,6 @@ IEC 61850 connected to 192.168.1.50:102
 MQTT connected to broker.hivemq.com:8883
 {... 'i_r1': ..., 'v_r4': ..., 'relay': ...}
 ```
-
-The receiver runs forever (`restart: unless-stopped`).
 
 ## Change Vdc from the SBC
 
@@ -63,8 +63,8 @@ sudo docker compose down
 
 ## Notes
 
+- The source stage is only used to copy `pyiec61850` and `/opt/pyiec61850`.
+- The runtime is a clean `python:3.11-slim`; it does not run the simulator.
 - `IEC_HOST` is the PC address; inside the container `127.0.0.1` is the container.
-- `requirements.txt` is only `paho-mqtt`; `pyiec61850` is built in the image.
-- The container is client-only; no ports are published.
 - The PC firewall must allow inbound TCP 102.
 - `.env` and `credentials.py` are gitignored.
