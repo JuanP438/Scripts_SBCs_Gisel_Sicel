@@ -13,9 +13,15 @@ from config import (ASSETS, IEC_HOST, IEC_PORT, MQTT_HOST, MQTT_PASSWORD,
 FC = {"ST": iec61850.IEC61850_FC_ST, "MX": iec61850.IEC61850_FC_MX}
 
 
+def unwrap(result):
+    """pyiec61850-ng returns (value, error); libiec61850 native bindings
+    return the error code only."""
+    return result[-1] if isinstance(result, tuple) else result
+
+
 def connect_iec():
     con = iec61850.IedConnection_create()
-    _, error = iec61850.IedConnection_connect(con, IEC_HOST, IEC_PORT)
+    error = unwrap(iec61850.IedConnection_connect(con, IEC_HOST, IEC_PORT))
     if error != iec61850.IED_ERROR_OK:
         print(f"IEC connect failed: {error}")
         iec61850.IedConnection_destroy(con)
@@ -25,9 +31,15 @@ def connect_iec():
 
 
 def read_asset(con, asset):
-    value, error = iec61850.IedConnection_readObject(
+    result = iec61850.IedConnection_readObject(
         con, asset["ref"], FC[asset["fc"]])
-    if error != iec61850.IED_ERROR_OK or value is None:
+    if isinstance(result, tuple):
+        value, error = result
+        if error != iec61850.IED_ERROR_OK:
+            value = None
+    else:
+        value = result
+    if value is None:
         return None
     try:
         if asset["type"] == "DBPOS":
