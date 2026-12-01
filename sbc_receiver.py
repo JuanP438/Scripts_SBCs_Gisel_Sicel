@@ -12,11 +12,24 @@ from config import (ASSETS, IEC_HOST, IEC_PORT, MQTT_HOST, MQTT_PASSWORD,
 
 FC = {"ST": iec61850.IEC61850_FC_ST, "MX": iec61850.IEC61850_FC_MX}
 
+_handle_warned = False
+
 
 def unwrap(result):
-    """pyiec61850-ng returns (value, error); libiec61850 native bindings
-    return the error code only."""
-    return result[-1] if isinstance(result, tuple) else result
+    """pyiec61850-ng returns (value, error); the native libiec61850 bindings
+    return [value, error] (a list) or the error code alone."""
+    if isinstance(result, (list, tuple)):
+        return result[-1]
+    return result
+
+
+def split(result):
+    """Return (value, error) for both binding flavours."""
+    if isinstance(result, (list, tuple)):
+        if len(result) >= 2:
+            return result[0], result[1]
+        return result[0], iec61850.IED_ERROR_OK
+    return None, result
 
 
 def connect_iec():
@@ -31,22 +44,38 @@ def connect_iec():
 
 
 def read_asset(con, asset):
-    result = iec61850.IedConnection_readObject(
-        con, asset["ref"], FC[asset["fc"]])
-    if isinstance(result, tuple):
-        value, error = result
-        if error != iec61850.IED_ERROR_OK:
-            value = None
-    else:
-        value = result
-    if value is None:
+    global _handle_warned
+    fc = FC[asset["fc"]]
+
+    # Floats: the typed reader returns a plain float, no MmsValue handle.
+    if asset["type"] != "DBPOS":
+        value, error = split(
+            iec61850.IedConnection_readFloatValue(con, asset["ref"], fc))
+        if error != iec61850.IED_ERROR_OK or value is None:
+            return None
+        return value
+
+    # DBPOS: only the generic reader gives the coded enum.
+    value, error = split(
+        iec61850.IedConnection_readObject(con, asset["ref"], fc))
+    if error != iec61850.IED_ERROR_OK or value is None:
         return None
     try:
-        if asset["type"] == "DBPOS":
-            return "closed" if iec61850.Dbpos_fromMmsValue(value) == iec61850.DBPOS_ON else "open"
-        return iec61850.MmsValue_toFloat(value)
+        closed = iec61850.Dbpos_fromMmsValue(value) == iec61850.DBPOS_ON
+    except TypeError:
+        if not _handle_warned:
+            _handle_warned = True
+            print("IEC DBPOS handle not convertible by this build; "
+                  "a BOOL mirror on the server is needed")
+        return None
+    else:
+        return "closed" if closed else "open"
     finally:
-        iec61850.MmsValue_delete(value)
+        try:
+            iec61850.MmsValue_delete(value)
+        except TypeError:
+            pass
+
 
 
 def connect_mqtt():

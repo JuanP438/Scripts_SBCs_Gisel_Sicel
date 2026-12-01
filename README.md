@@ -20,20 +20,17 @@ The IEC simulator image/container is **not** used and does not need to run.
 
 ## API note
 
-`libiec61850`'s own SWIG bindings return the error code only:
+The two pyiec61850 builds return things differently:
 
-```python
-error = iec61850.IedConnection_connect(con, host, port)
-```
+| | `IedConnection_connect` | reads |
+|---|---|---|
+| `pyiec61850-ng` (PC venv) | tuple `(con, error)` | tuple `(value, error)` |
+| native build (SBC image) | plain `int` error | `list [value, error]` with a raw `sMmsValue *` handle |
 
-`pyiec61850-ng` (used on the PC) returns a tuple instead:
-
-```python
-con, error = iec61850.IedConnection_connect(con, host, port)
-```
-
-`sbc_receiver.py` handles both through the `unwrap()` helper, so the same code
-runs on the SBC image and on the PC venv.
+`sbc_receiver.py` handles both, and reads the two floats with the typed
+`IedConnection_readFloatValue` so no `MmsValue` handle is involved. Only the
+relay (`DBPOS`) uses `IedConnection_readObject`, because the coded enum has no
+typed reader.
 
 ## Build and run
 
