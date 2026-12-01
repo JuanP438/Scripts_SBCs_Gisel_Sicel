@@ -2,6 +2,8 @@ services:
   sbc:
     build:
       context: .
+      args:
+        LIBIEC61850_REF: ${LIBIEC61850_REF:-v1.5.3}
     env_file:
       - .env
     init: true
