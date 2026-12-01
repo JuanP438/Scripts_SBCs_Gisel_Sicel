@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        LIBIEC61850_REF: ${LIBIEC61850_REF:-v1.6.2}
+        LIBIEC61850_REF: ${LIBIEC61850_REF:-664aa00b447292afdf86330745df1b25328aa98f}
     env_file:
       - .env
     init: true
