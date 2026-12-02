@@ -2,8 +2,10 @@ services:
   sbc:
     build:
       context: .
+      network: host
       args:
         LIBIEC61850_REF: ${LIBIEC61850_REF:-664aa00b447292afdf86330745df1b25328aa98f}
+    network_mode: host
     env_file:
       - .env
     init: true
