@@ -54,10 +54,11 @@ RUN cp -r /tmp/libiec61850/build/pyiec61850 \
 
 # Dependencias propias de la SBC
 WORKDIR /app
-RUN pip install --no-cache-dir "paho-mqtt==2.2.0"
+RUN pip install --no-cache-dir "paho-mqtt==2.2.0" "pymodbus==3.6.9"
 
 COPY config.py sbc_receiver.py sbc_receiver_modbus.py sbc_command.py ./
 
-RUN python -c "import pyiec61850.pyiec61850 as iec61850; print('pyiec61850 OK')"
+RUN python -c "import pyiec61850.pyiec61850 as iec61850; print('pyiec61850 OK')" \
+    && python -c "import pymodbus; print('pymodbus', pymodbus.__version__)"
 
 CMD ["python", "-u", "sbc_receiver.py"]
