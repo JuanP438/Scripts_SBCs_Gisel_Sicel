@@ -1,0 +1,3 @@
+services:
+  sbc:
+    command: ["python", "-u", "sbc_receiver_modbus.py"]

@@ -32,3 +32,20 @@ ASSETS = [
     {"id": "Circuit_CB", "ref": "CircuitIEDCB/XCBR1.Pos.stVal",
      "type": "DBPOS", "fc": "ST"},
 ]
+
+# --- Modbus TCP client (parallel to the IEC 61850 client) ---------------
+# MODBUS_HOST is the PC LAN address, like IEC_HOST.
+MODBUS_HOST = os.getenv("MODBUS_HOST", "")
+MODBUS_PORT = int(os.getenv("MODBUS_PORT", "502"))
+MODBUS_UNIT = int(os.getenv("MODBUS_UNIT", "1"))
+MODBUS_TIMEOUT = float(os.getenv("MODBUS_TIMEOUT", "3.0"))
+MODBUS_RECONNECT_S = float(os.getenv("MODBUS_RECONNECT_S", "2.0"))
+
+# Register map; must match circuit_bridge_test/config.py
+MODBUS_MAP_VERSION = 1
+MODBUS_ADDR_I = 0           # holding 0-1, float32, high word first [A]
+MODBUS_ADDR_V = 2           # holding 2-3, float32, high word first [V]
+MODBUS_ADDR_CB = 0          # coil 0: 1 = closed, 0 = open
+MODBUS_ADDR_HEARTBEAT = 20  # holding 20, uint16
+MODBUS_ADDR_READ_ERRORS = 21
+MODBUS_ADDR_MAP_VERSION = 22

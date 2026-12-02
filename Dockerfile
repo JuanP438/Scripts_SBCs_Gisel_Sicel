@@ -56,7 +56,7 @@ RUN cp -r /tmp/libiec61850/build/pyiec61850 \
 WORKDIR /app
 RUN pip install --no-cache-dir "paho-mqtt==2.2.0"
 
-COPY config.py sbc_receiver.py sbc_command.py ./
+COPY config.py sbc_receiver.py sbc_receiver_modbus.py sbc_command.py ./
 
 RUN python -c "import pyiec61850.pyiec61850 as iec61850; print('pyiec61850 OK')"
 

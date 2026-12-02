@@ -93,6 +93,54 @@ sudo docker compose exec sbc python sbc_command.py
 
 `17` closes the relay, `20` and `19` keep it open, `5` is the start value.
 
+## Modbus mode (parallel to IEC 61850)
+
+The IEC receiver is still the default. To read the PC's Modbus TCP server
+instead, add the override file; the same image is used, nothing is rebuilt for
+the protocol switch (but the image must be rebuilt once to include
+`sbc_receiver_modbus.py` and `pymodbus`):
+
+```bash
+sudo docker compose -f docker-compose.yml -f docker-compose.modbus.yml up -d --force-recreate
+sudo docker compose logs -f
+```
+
+Expected log:
+
+```text
+Modbus client for 192.168.1.50:502 (unit 1)
+Modbus connected to 192.168.1.50:502
+{'ts': ..., 'i_r1': 0.818, 'v_r4': 1.242, 'relay': 'closed'}
+```
+
+Back to IEC mode with the plain compose file:
+
+```bash
+sudo docker compose up -d --force-recreate
+```
+
+Set in `.env`:
+
+```text
+MODBUS_HOST=192.168.1.50      # PC LAN address
+MODBUS_PORT=502
+MODBUS_UNIT=1
+```
+
+Register map (must match `circuit_bridge_test/config.py`):
+
+| Address | Area | Content |
+|---|---|---|
+| 0–1 | holding | current `i_R1`, float32, high word first [A] |
+| 2–3 | holding | voltage `v_R4`, float32, high word first [V] |
+| 0 | coil | relay, 1 = closed |
+| 4 | holding | relay mirror (uint16) |
+| 20 | holding | heartbeat (uint16, ++ each PC read) |
+| 21 | holding | read errors |
+| 22 | holding | map version |
+
+`sbc_command.py` is unchanged: `Vdc` still travels over MQTT in both modes.
+
 ## Stop
 
 ```bash
